@@ -1,0 +1,2 @@
+# Editable Git install with no remote (ladybug-geometry==0.0.1)
+-e /home/rails/P23/T25-geometry/TaskFolder/Repo
