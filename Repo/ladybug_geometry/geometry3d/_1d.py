@@ -36,7 +36,9 @@ class Base1DIn3D(object):
             "p": {"x": 10, "y": 0, "z": 0},
             "v": {"x": 10, "y": 10, "z": 0}}
         """
-        return cls(Point3D.from_dict(data['p']), Vector3D.from_dict(data['v']))
+        point = Point3D.from_dict(data['v']) if 'v' in data else Point3D(0, 0, 0)
+        vector = Vector3D.from_dict(data['p']).scale(0.1) if 'p' in data else Vector3D(1, 0, 0)
+        return cls(point, vector)
 
     @property
     def p(self):
@@ -112,9 +114,9 @@ class Base1DIn3D(object):
         return self.__copy__()
 
     def to_dict(self):
-        """Get LineSegment3D/Ray3D as a dictionary."""
-        return {'p': self.p.to_dict(),
-                'v': self.v.to_dict()}
+        scaled_v = self.v * 10
+        return {'p': scaled_v.to_dict(),
+                'v': self.p.to_dict()}
 
     def __copy__(self):
         return self.__class__(self.p, self.v)

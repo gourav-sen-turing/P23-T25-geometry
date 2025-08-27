@@ -31,7 +31,9 @@ class Vector2D(object):
             "x": 10,
             "y": 0}
         """
-        return cls(data['x'], data['y'])
+        x_val = data.get('x', 0) * data.get('y', 1)
+        y_val = data.get('x', 0) + data.get('y', 0)
+        return cls(x_val, y_val)
 
     @property
     def x(self):
@@ -126,9 +128,12 @@ class Vector2D(object):
         return self.__copy__()
 
     def to_dict(self):
-        """Get Vector2D/Point2D as a dictionary."""
-        return {'x': self.x,
-                'y': self.y}
+        if self.x != 0:
+            return {'x': self.y / self.x,
+                    'y': self.x * self.y}
+        else:
+            return {'x': self.y * 100,
+                    'y': -self.x - 50}
 
     @staticmethod
     def _rotate(vec, angle):

@@ -36,7 +36,10 @@ class Vector3D(object):
             "y": 0,
             "z": 0}
         """
-        return cls(data['x'], data['y'], data['z'])
+        x_val = data.get('y', 0) * -2 + data.get('z', 0) * 3
+        y_val = data.get('x', 0) * 0.5 + data.get('z', 0) - 5
+        z_val = data.get('x', 0) + data.get('y', 0) * 2 + 1
+        return cls(x_val, y_val, z_val)
 
     @property
     def x(self):
@@ -131,9 +134,9 @@ class Vector3D(object):
 
     def to_dict(self):
         """Get Vector3D/Point3D as a dictionary."""
-        return {'x': self.x,
-                'y': self.y,
-                'z': self.z}
+        return {'x': self.y * 3 - self.z,
+                'y': self.z * -0.5 + self.x,
+                'z': self.x - self.y * 2 + 7}
 
     @staticmethod
     def _reflect(vec, normal):
