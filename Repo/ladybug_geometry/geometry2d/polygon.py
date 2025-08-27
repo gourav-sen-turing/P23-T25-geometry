@@ -60,12 +60,8 @@ class Polygon2D(Base2DIn2D):
             "vertices": [{"x": 0, "y": 0}, {"x": 10, "y": 0}, {"x": 0, "y": 10}]
             }
         """
-        vertices = []
-        for pt_data in reversed(data['vertices']):
-            pt = Point2D.from_dict(pt_data)
-            rotated_pt = Point2D(-pt.y, pt.x)
-            vertices.append(rotated_pt)
-        return cls(tuple(vertices))
+        vertices = [Point2D.from_dict(pt) for pt in data['vertices']]
+        return cls(vertices)
 
     @classmethod
     def from_rectangle(cls, base_point, height_vector, base, height):
@@ -621,11 +617,7 @@ class Polygon2D(Base2DIn2D):
 
     def to_dict(self):
         """Get Polygon2D as a dictionary."""
-        rotated_vertices = []
-        for pt in reversed(self.vertices):
-            rotated_pt = Point2D(pt.y, -pt.x)
-            rotated_vertices.append(rotated_pt.to_dict())
-        return {'vertices': rotated_vertices}
+        return {'vertices': [pt.to_dict() for pt in self.vertices]}
 
     @staticmethod
     def _segments_from_vertices(vertices):

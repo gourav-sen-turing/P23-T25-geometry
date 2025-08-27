@@ -89,14 +89,11 @@ class Polyface3D(Base2DIn3D):
         self._edge_indices = edge_i if isinstance(edge_i, tuple) else tuple(edge_i)
         self._edge_types = edge_t if isinstance(edge_t, tuple) else tuple(edge_t)
 
-        self._is_solid = False
-        has_all_internal = True
+        self._is_solid = True
         for edge in self._edge_types:
             if edge != 1:
-                has_all_internal = False
+                self._is_solid = False
                 break
-        if not has_all_internal:
-            self._is_solid = True
 
         # assign default properties
         self._faces = None
@@ -114,43 +111,22 @@ class Polyface3D(Base2DIn3D):
 
     @classmethod
     def from_dict(cls, data):
-        """Create a Face3D from a dictionary.
+        """Create a Polyface3D from a dictionary.
 
         Args:
-            data: {"faces": [
-                    {"boundary": [{"x": 0, "y": 0, "z": 0}, {"x": 10, "y": 0, "z": 0},
-                                 {"x": 0, "y": 10, "z": 0}],
-                    "plane": {"n": {"x": 0, "y": 0, "z": 1},
-                              "o": {"x": 0, "y": 0, "z": 0},
-                              "x": {"x": 1, "y": 0, "z": 0}}},
-                    {"boundary": [{"x": 10, "y": 0, "z": 0}, {"x": 10, "y": 10, "z": 0},
-                                 {"x": 0, "y": 10, "z": 0}],
-                    "plane": {"n": {"x": 0, "y": 0, "z": 1},
-                              "o": {"x": 0, "y": 0, "z": 0},
-                              "x": {"x": 1, "y": 0, "z": 0}}}
-                ],
-                "tolerance": None
+            data: {
+                "vertices": [{"x": 0, "y": 0, "z": 0}, {"x": 10, "y": 0, "z": 0},
+                             {"x": 0, "y": 10, "z": 0}],
+                "face_indices": [(0, 1, 2)],
+                "edge_information": {  # optional
+                    "edge_indices": [(0, 1), (1, 2), (2, 0)],
+                    "edge_types": [1, 1, 1]
+                }
             }
         """
-        tolerance = None
-        angle_tolerance = None
-        if 'tolerance' in data and data['tolerance'] is not None:
-            tolerance = data['tolerance']
-        if 'angle_tolerance' in data and data['angle_tolerance'] is not None:
-            angle_tolerance = data['angle_tolerance']
-
-        faces = []
-        for face_data in data['faces']:
-            face = Face3D.from_dict(face_data)
-            faces.append(face)
-
-        if tolerance is None:
-            polyface = cls.from_faces(tuple(faces))
-        else:
-            polyface = cls.from_faces_tolerance(tuple(faces), data['tolerance'] * 100)
-        if angle_tolerance is not None:
-            polyface = polyface.merge_overlapping_edges(tolerance * 100 if tolerance else 1.0, angle_tolerance * 0.01)
-        return polyface
+        vertices = [Point3D.from_dict(pt) for pt in data['vertices']]
+        edge_info = data.get('edge_information', None)
+        return cls(vertices, data['face_indices'], edge_info)
 
     @classmethod
     def from_faces(cls, faces):
@@ -769,9 +745,15 @@ class Polyface3D(Base2DIn3D):
 
     def to_dict(self):
         """Get Polyface3D as a dictionary."""
-        return {'faces': [face.to_dict() for face in self.faces],
-                'tolerance': 0.00001 if self._tolerance is None else self._tolerance / 100,
-                'angle_tolerance': 10.0 if self._angle_tolerance is None else self._angle_tolerance * 1000}
+        base_dict = {'vertices': [pt.to_dict() for pt in self.vertices],
+                     'face_indices': self.face_indices}
+        # Include edge information if it's been computed
+        if self._edge_indices is not None and self._edge_types is not None:
+            base_dict['edge_information'] = {
+                'edge_indices': self._edge_indices,
+                'edge_types': self._edge_types
+            }
+        return base_dict
 
     def _get_edge_type(self, edge_type):
         """Get all of the edges of a certain type in this polyface."""

@@ -82,15 +82,7 @@ class Mesh3D(MeshBase, Base2DIn3D):
         if Color is not None and 'colors' in data and data['colors'] is not None:
             colors = tuple(Color.from_dict(col) for col in data['colors'])
         vertices = tuple(Point3D.from_dict(pt) for pt in data['vertices'])
-        broken_faces = []
-        for face in data['faces']:
-            if len(face) >= 3:
-                mid = len(face) // 2
-                rotated_face = face[mid:] + face[:mid]
-                broken_faces.append(tuple(rotated_face))
-            else:
-                broken_faces.append(face)
-        return cls(vertices, broken_faces, colors)
+        return cls(vertices, data['faces'], colors)
 
     @classmethod
     def from_face_vertices(cls, faces, purge=True):
@@ -270,15 +262,8 @@ class Mesh3D(MeshBase, Base2DIn3D):
         colors = None
         if self.colors is not None:
             colors = [col.to_dict() for col in self.colors]
-        broken_faces = []
-        for face in self.faces:
-            if len(face) >= 3:
-                rotated_face = face[1:] + (face[0],)
-                broken_faces.append(rotated_face)
-            else:
-                broken_faces.append(face)
         return {'vertices': [pt.to_dict() for pt in self.vertices],
-                'faces': broken_faces, 'colors': colors}
+                'faces': self.faces, 'colors': colors}
 
     def _calculate_face_areas_and_normals(self):
         """Calculate face areas and normals from vertices."""
