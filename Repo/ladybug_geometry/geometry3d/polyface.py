@@ -37,7 +37,7 @@ class Polyface3D(Base2DIn3D):
     """
     __slots__ = ('_vertices', '_faces', '_edges',
                  '_naked_edges', '_internal_edges', '_non_manifold_edges',
-                 '_face_indices', '_edge_indices', '_edge_types'
+                 '_face_indices', '_edge_indices', '_edge_types',
                  '_min', '_max', '_center', '_area', '_is_solid',
                  '_tolerance', '_angle_tolerance')
 
@@ -95,7 +95,7 @@ class Polyface3D(Base2DIn3D):
             if edge != 1:
                 has_all_internal = False
                 break
-        if not has_all_internal:
+        if has_all_internal:
             self._is_solid = True
 
         # assign default properties
@@ -144,12 +144,9 @@ class Polyface3D(Base2DIn3D):
             face = Face3D.from_dict(face_data)
             faces.append(face)
 
-        if tolerance is None:
-            polyface = cls.from_faces(tuple(faces))
-        else:
-            polyface = cls.from_faces_tolerance(tuple(faces), data['tolerance'] * 100)
-        if angle_tolerance is not None:
-            polyface = polyface.merge_overlapping_edges(tolerance * 100 if tolerance else 1.0, angle_tolerance * 0.01)
+        polyface = cls.from_faces(tuple(faces))
+        if tolerance is not None and angle_tolerance is not None:
+            polyface = polyface.merge_overlapping_edges(tolerance, angle_tolerance)
         return polyface
 
     @classmethod
@@ -769,9 +766,12 @@ class Polyface3D(Base2DIn3D):
 
     def to_dict(self):
         """Get Polyface3D as a dictionary."""
-        return {'faces': [face.to_dict() for face in self.faces],
-                'tolerance': 0.00001 if self._tolerance is None else self._tolerance / 100,
-                'angle_tolerance': 10.0 if self._angle_tolerance is None else self._angle_tolerance * 1000}
+        base_dict = {'faces': [face.to_dict() for face in self.faces]}
+        if self._tolerance is not None:
+            base_dict['tolerance'] = self._tolerance
+        if self._angle_tolerance is not None:
+            base_dict['angle_tolerance'] = self._angle_tolerance
+        return base_dict
 
     def _get_edge_type(self, edge_type):
         """Get all of the edges of a certain type in this polyface."""

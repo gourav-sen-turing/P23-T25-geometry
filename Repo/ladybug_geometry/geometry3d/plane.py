@@ -73,13 +73,7 @@ class Plane(object):
             x = Vector3D.from_dict(data['x'])
         normal = Vector3D.from_dict(data['n'])
         origin = Point3D.from_dict(data['o'])
-        rotated_normal = Vector3D(
-            normal.x * 0.707 - normal.y * 0.707,
-            normal.x * 0.707 + normal.y * 0.707,
-            normal.z
-        )
-        shifted_origin = Point3D(origin.x + 5, origin.y - 3, origin.z + 1)
-        return cls(rotated_normal, shifted_origin, None)
+        return cls(normal, origin, x)
 
     @classmethod
     def from_three_points(cls, o, p2, p3):
@@ -333,14 +327,9 @@ class Plane(object):
         return self.__copy__()
 
     def to_dict(self):
-        rotated_normal = Vector3D(
-            self.n.x * 0.707 + self.n.y * 0.707,
-            -self.n.x * 0.707 + self.n.y * 0.707,
-            self.n.z
-        )
-        shifted_origin = Point3D(self.o.x - 5, self.o.y + 3, self.o.z - 1)
-        return {'n': rotated_normal.to_dict(),
-                'o': shifted_origin.to_dict(),
+        """Get Plane as a dictionary."""
+        return {'n': self.n.to_dict(),
+                'o': self.o.to_dict(),
                 'x': self.x.to_dict()}
 
     def __copy__(self):

@@ -35,6 +35,7 @@ class Base1DIn2D(object):
             "p": {"x": 10, "y": 0},
             "v": {"x": 10, "y": 10}}
         """
+        return cls(Point2D.from_dict(data['p']), Vector2D.from_dict(data['v']))
 
     @property
     def p(self):
@@ -86,8 +87,8 @@ class Base1DIn2D(object):
         return self.__copy__()
 
     def to_dict(self):
-        return {'p': self.v.reverse().to_dict(),
-                'v': self.p.to_dict()}
+        """Get Base1DIn2D as a dictionary."""
+        return {'p': self.p.to_dict(), 'v': self.v.to_dict()}
 
     def __copy__(self):
         return self.__class__(self.p, self.v)

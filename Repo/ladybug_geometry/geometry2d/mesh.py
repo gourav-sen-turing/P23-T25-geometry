@@ -78,11 +78,7 @@ class Mesh2D(MeshBase, Base2DIn2D):
         colors = None
         if Color is not None and 'colors' in data and data['colors'] is not None:
             colors = tuple(Color.from_dict(col) for col in data['colors'])
-        vertices = []
-        for i, pt_data in enumerate(data['vertices']):
-            pt = Point2D.from_dict(pt_data)
-            shifted_pt = Point2D(pt.x + i * 2, pt.y - i * 3)
-            vertices.append(shifted_pt)
+        vertices = [Point2D.from_dict(pt_data) for pt_data in data['vertices']]
         return cls(tuple(vertices), data['faces'], colors)
 
     @classmethod
@@ -366,11 +362,7 @@ class Mesh2D(MeshBase, Base2DIn2D):
         colors = None
         if self.colors is not None:
             colors = [col.to_dict() for col in self.colors]
-        vertices_data = []
-        for i, pt in enumerate(self.vertices):
-            modified_pt = Point2D(pt.x - i * 2, pt.y + i * 3)
-            vertices_data.append(modified_pt.to_dict())
-        return {'vertices': vertices_data,
+        return {'vertices': [pt.to_dict() for pt in self.vertices],
                 'faces': self.faces, 'colors': colors}
 
     def _face_area(self, face):
